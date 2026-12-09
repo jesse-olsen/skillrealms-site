@@ -568,6 +568,41 @@
     @media (max-width: 480px) {
       .hero-actions, .about-links, .contact-actions { flex-direction: column; }
     }
+
+    /* ── PLAYTESTERS MODAL ────────────────────────────────────── */
+    .playtesters-trigger {
+      background: none; border: none; cursor: pointer;
+      font-family: var(--font-body); font-size: 0.78rem;
+      color: var(--pink); text-decoration: underline;
+      text-underline-offset: 3px; padding: 0;
+    }
+    .playtesters-trigger:hover,
+    .playtesters-trigger:focus-visible { color: var(--white); }
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(37,59,89,0.75);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay[hidden] { display: none; }
+    .modal-box {
+      background: var(--white); border-radius: 6px;
+      padding: 2.5rem; max-width: 560px; width: 100%;
+      max-height: 80vh; overflow-y: auto;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem;
+      background: none; border: none; cursor: pointer;
+      font-size: 1rem; color: var(--navy);
+      line-height: 1; padding: 0.25rem;
+    }
+    .modal-close:hover,
+    .modal-close:focus-visible { color: var(--magenta); }
+    .playtesters-list {
+      font-size: 0.95rem; color: var(--navy); line-height: 1.8;
+    }
   </style>
 </head>
 
@@ -890,6 +925,15 @@
   </main>
 
   <!-- ── FOOTER ───────────────────────────────────────────────── -->
+  <!-- ── PLAYTESTERS MODAL ─────────────────────────────────────── -->
+  <div class="modal-overlay" id="playtesters-modal" role="dialog" aria-modal="true" aria-labelledby="playtesters-title" hidden>
+    <div class="modal-box">
+      <button class="modal-close" aria-label="Close playtesters list">✕</button>
+      <p class="label" style="color:var(--deep-purple); margin-bottom:0.6rem;">With thanks to our playtesters</p>
+      <h2 id="playtesters-title" class="heading" style="font-size:1.6rem; color:var(--navy); margin-bottom:1.2rem;">The Adventurers</h2>
+      <p class="playtesters-list">John Minseok Kim, Sydney Meng, Nasim Ul Haque, ZhongNuo, Fifi, Fion Lim, HanHan Yin, Yelin Ma, Wendy, SAM Manzano, Jiaqi W, Andres Canavati, Xiaoya YU, Jialu Liu (Louisa), Marshmallow, Deepak Sharma, Aashi Chandani, Sonya Yung-He Lin, Felicia, PH, Hana Wager, Angela Foulstone, Giulia Sabbadini, Cassidy Sibley, W, Bianca Lianto, Minh Chau Hoang, Sheila Rahmat, Yizhen, Anna du Toit, Joelle Koh, Karis, Richard, cedarstarry, Andrew S., Miit Agarwal, Han, Yan Hu, Eunice Ng, Adriana Cruz Vargas, Feimeng Yan, Jingru Ma</p>
+    </div>
+  </div>
   <footer class="site-footer" aria-label="Site footer">
     <div class="container">
       <div class="footer-inner">
@@ -949,6 +993,7 @@
         <div style="display:flex; flex-direction:column; gap:0.4rem; flex:1;">
           <p>SkillRealms is built on the BigRPG game engine, which is intellectual property (IP) owned by the University of Melbourne. SkillRealms™ is a trademark of Jesse E. Olsen, application pending in Australia.</p>
           <p>Branding by <a href="https://slinkydidit.com.au/" target="_blank" rel="noopener" style="color:var(--pink);">Slinky Did It</a>.</p>
+          <p><button class="playtesters-trigger" aria-haspopup="dialog">Many thanks to many playtesters...</button></p>
         </div>
         <div class="footer-logo">
           <a href="#hero" aria-label="Return to the top of the SkillRealms website">
@@ -1055,6 +1100,42 @@
         toggle.setAttribute('aria-expanded', 'false');
       });
     });
+
+    // Playtesters modal
+    const modal = document.getElementById('playtesters-modal');
+    const modalTrigger = document.querySelector('.playtesters-trigger');
+    const modalClose = document.querySelector('.modal-close');
+    let previousFocus = null;
+
+    function openModal() {
+      previousFocus = document.activeElement;
+      modal.removeAttribute('hidden');
+      modalClose.focus();
+      document.addEventListener('keydown', trapFocus);
+    }
+
+    function closeModal() {
+      modal.setAttribute('hidden', '');
+      document.removeEventListener('keydown', trapFocus);
+      if (previousFocus) previousFocus.focus();
+    }
+
+    function trapFocus(e) {
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const focusable = modal.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])');
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+      } else {
+        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+
+    modalTrigger.addEventListener('click', openModal);
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     // Respect prefers-reduced-motion
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
